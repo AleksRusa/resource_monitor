@@ -8,10 +8,20 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "django (>=5.2.7,<6.0.0)",
+    "mysqlclient (>=2.2.7,<3.0.0)",
+    "celery (>=5.5.3,<6.0.0)",
+    "redis (>=6.4.0,<7.0.0)",
+    "requests (>=2.32.5,<3.0.0)",
+    "uvicorn (>=0.37.0,<0.38.0)",
+    "pytest (>=8.4.2,<9.0.0)",
+    "pytest-django (>=4.11.1,<5.0.0)",
+    "selenium (>=4.36.0,<5.0.0)",
+    "black (>=25.9.0,<26.0.0)"
 ]
 
 [tool.poetry]
-packages = [{include = "resource_monitor", from = "src"}]
+packages = [{include = "core"}]
 
 
 [build-system]
