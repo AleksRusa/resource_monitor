@@ -45,7 +45,7 @@ class Incident(models.Model):
         unique_together = (
             "machine",
             "type",
-            "active",
+            "is_active",
         )
 
     def close(self):
