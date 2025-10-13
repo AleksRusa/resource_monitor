@@ -1,7 +1,19 @@
 #!/usr/bin/env python
 """Django's command-line utility for administrative tasks."""
+import logging
 import os
 import sys
+
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+    ],
+)
+
+logger = logging.getLogger("manage.py")
 
 
 def main():
@@ -20,3 +32,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    logger.info("приложение запущено")
