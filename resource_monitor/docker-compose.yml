@@ -1,0 +1,72 @@
+version: "3.8"
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: monitor
+      MYSQL_USER: monitor
+      MYSQL_PASSWORD: monitorpass
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  web:
+    build: .
+    command: ["poetry", "run", "python", "manage.py", "runserver", "0.0.0.0:8000"]
+    volumes:
+      - .:/code
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_NAME=monitor
+      - DATABASE_USER=monitor
+      - DATABASE_PASSWORD=monitorpass
+      - REDIS_URL=redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on:
+      - db
+      - redis
+      - mock
+    
+  celery:
+    build: .
+    command: ["poetry", "run", "celery", "-A", "monitor", "worker", "-l", "info"]
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_NAME=monitor
+      - DATABASE_USER=monitor
+      - DATABASE_PASSWORD=monitorpass
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - .:/code
+    depends_on:
+      - redis
+      - db
+      - mock
+
+  celery-beat:
+    build: .
+    command: ["poetry", "run", "celery", "-A", "monitor", "beat", "-l", "info", "--pidfile="]
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - .:/code
+    depends_on:
+      - redis
+      - db
+      - mock
+
+  mock:
+    image: python:3.12-slim
+    command: ["poetry", "run", "python", "mock_server/mock_app.py"]
+    working_dir: /code
+    volumes:
+      - .:/code
+    ports: ["9000:9000"]
