@@ -30,6 +30,6 @@ def get_metrics(machine_id: int):
     }
 
 
-@app.get("/mock/machine/{machine_id}")
+@app.get("/machine/{machine_id}")
 def machine_metrics(machine_id: int):
     return get_metrics(machine_id)

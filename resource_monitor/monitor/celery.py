@@ -10,6 +10,6 @@ app.autodiscover_tasks(["app"])
 app.conf.beat_schedule = {
     "poll-every-15-mins": {
         "task": "app.tasks.poll_all_machines",
-        "schedule": 900.0,
+        "schedule": 15.0,
     },
 }

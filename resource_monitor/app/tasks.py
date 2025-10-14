@@ -5,6 +5,7 @@ from celery import Celery, shared_task
 from celery.schedules import crontab
 from django.utils import timezone
 from datetime import timedelta
+from math import ceil
 
 from .models import Machine, Metric, Incident
 
@@ -68,7 +69,8 @@ def evaluate_incidents(metric: Metric):
 
     mem_window = now - timedelta(minutes=30)
     mem_metrics = Metric.objects.filter(machine=m, ts__gte=mem_window).order_by("ts")
-    if mem_metrics.exists():
+    required_mem_points = max(2, ceil(30 / POLL_INTERVAL_MIN))
+    if mem_metrics.count() >= required_mem_points:
         if all(x.mem_percent > 90 for x in mem_metrics):
             logger.info(
                 f"memory using percent on machine - {metric.machine} greater then 90% for 30 minutes"
@@ -77,7 +79,8 @@ def evaluate_incidents(metric: Metric):
 
     disk_window = now - timedelta(hours=2)
     disk_metrics = Metric.objects.filter(machine=m, ts__gte=disk_window).order_by("ts")
-    if disk_metrics.exists():
+    required_disk_points = max(2, ceil(120 / POLL_INTERVAL_MIN))
+    if disk_metrics.count() >= required_disk_points:
         if all(x.disk_percent > 95 for x in disk_metrics):
             logger.info(
                 f"disk using percent on machine - {metric.machine} greater then 95% for 2 hours"

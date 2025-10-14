@@ -33,6 +33,9 @@ ENV PYTHONPATH="/app:${PYTHONPATH}"
 
 EXPOSE 8000
 
-CMD ["python", "manage.py", "migrate"]
-
 VOLUME /my_volume
+ 
+RUN groupadd -g 1000 app && useradd -m -u 1000 -g 1000 app \
+  && chown -R app:app /app
+
+USER app
