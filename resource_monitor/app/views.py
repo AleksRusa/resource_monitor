@@ -28,14 +28,17 @@ def login_view(request: HttpRequest) -> HttpResponse:
     try:
         data = json.loads(request.body or b"{}")
     except Exception:
+        return JsonResponse({"error": "invalid_payload"}, status=400)
         data = {}
     email = (data.get("email") or data.get("username") or "").strip().lower()
     password = (data.get("password") or "").strip()
     try:
         user = User.objects.get(email=email)
     except User.DoesNotExist:
+        logger.error(f"User {email} does not exist")
         return JsonResponse({"error": "unauthorized"}, status=401)
     if not verify_password(password, user.password):
+        logger.error(f"User {email} password does not match")
         return JsonResponse({"error": "unauthorized"}, status=401)
     access_token = create_access_token({"sub": user.email}, expires_minutes=60)
     resp = JsonResponse({"ok": True, "email": user.email})
@@ -77,9 +80,7 @@ def incidents_api(request: HttpRequest) -> HttpResponse:
 
 
 def incidents_page(request: HttpRequest) -> HttpResponse:
-    if not _is_authenticated(request):
-        return render(request, "login.html")
-    return render(request, "incidents.html")
+    return render(request, "login.html")
 
 
 def incidents_events(request: HttpRequest) -> HttpResponse:
@@ -135,6 +136,7 @@ def register_view(request: HttpRequest) -> HttpResponse:
 
 
 def me_view(request: HttpRequest) -> HttpResponse:
+
     token = request.COOKIES.get("access_token")
     if not token:
         return JsonResponse({"error": "unauthorized"}, status=401)
