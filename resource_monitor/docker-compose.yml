@@ -9,8 +9,8 @@ services:
     ports: ["3306:3306"]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 10s
-      retries: 10
+      interval: 5s
+      retries: 5
 
   redis:
     image: redis:7
@@ -28,9 +28,12 @@ services:
       - REDIS_URL=redis://redis:6379/0
     ports: ["8000:8000"]
     depends_on:
-      - db
-      - redis
-      - mock
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mock:
+        condition: service_started
 
   celery:
     build: .
@@ -44,9 +47,12 @@ services:
       - DATABASE_PASSWORD=monitorpass
       - REDIS_URL=redis://redis:6379/0
     depends_on:
-      - redis
-      - db
-      - mock
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mock:
+        condition: service_started
 
   celery-beat:
     build: .
@@ -56,9 +62,12 @@ services:
       - DJANGO_SETTINGS_MODULE=monitor.settings
       - REDIS_URL=redis://redis:6379/0
     depends_on:
-      - redis
-      - db
-      - mock
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mock:
+        condition: service_started
 
   mock:
     build: .
