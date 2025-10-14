@@ -40,6 +40,7 @@ class Incident(models.Model):
     start_time = models.DateTimeField(default=timezone.now)
     end_time = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    details = models.JSONField(null=True, blank=True)
 
     class Meta:
         unique_together = (
@@ -49,6 +50,6 @@ class Incident(models.Model):
         )
 
     def close(self):
-        self.active = False
+        self.is_active = False
         self.end_time = timezone.now()
         self.save()
