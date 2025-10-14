@@ -28,6 +28,9 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["0.0.0.0", "localhost"]
 
+# Separate auth secret for JWT
+AUTH_SECRET_KEY = os.getenv("AUTH_SECRET_KEY", SECRET_KEY)
+
 
 # Application definition
 
@@ -46,6 +49,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "app.middleware.AuthMiddleware",  # custom auth before default
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

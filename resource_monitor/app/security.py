@@ -2,7 +2,8 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from passlib.context import CryptContext
-from django.conf import settings
+
+from monitor.settings import AUTH_SECRET_KEY
 
 
 pwd_context = CryptContext(schemes=["bcrypt"])
@@ -20,12 +21,10 @@ def create_access_token(data: dict, expires_minutes: int) -> str:
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, settings.AUTH_SECRET_KEY, algorithm="HS256")
+    encoded_jwt = jwt.encode(to_encode, AUTH_SECRET_KEY, algorithm="HS256")
     return encoded_jwt
 
 
 def decode_token(token: str) -> str | None:
-    payload = jwt.decode(
-        token, settings.AUTH_SECRET_KEY, algorithms=["HS256"]
-    )  # may raise
+    payload = jwt.decode(token, AUTH_SECRET_KEY, algorithms=["HS256"])  # may raise
     return payload.get("sub")

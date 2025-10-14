@@ -18,11 +18,12 @@ dependencies = [
     "pytest-django (>=4.11.1,<5.0.0)",
     "selenium (>=4.36.0,<5.0.0)",
     "black (>=25.9.0,<26.0.0)",
-    "fastapi (>=0.119.0,<0.120.0)"
+    "pyjwt (>=2.9.0,<3.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)"
 ]
 
 [tool.poetry]
-packages = [{include = "core"}]
+packages = [{include = "monitor"}]
 
 
 [build-system]
