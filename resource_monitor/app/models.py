@@ -53,3 +53,12 @@ class Incident(models.Model):
         self.is_active = False
         self.end_time = timezone.now()
         self.save()
+
+
+class User(models.Model):
+    email = models.EmailField(unique=True, db_index=True)
+    password = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.email
