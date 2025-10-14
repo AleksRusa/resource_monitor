@@ -20,6 +20,7 @@ services:
     build: .
     command: ["sh", "-c", "python manage.py migrate && python manage.py create_machines && python -m uvicorn monitor.asgi:application --host 0.0.0.0 --port 8000 --reload"]
     environment:
+      - AUTH_SECRET_KEY=cFiC8muulPh9gqct9evfzLxSj+zKRdnlILe1h5MQgVk=
       - DATABASE_HOST=db
       - DATABASE_NAME=monitor
       - DATABASE_USER=monitor
@@ -35,6 +36,7 @@ services:
     build: .
     command: ["python", "-m", "celery", "-A", "monitor", "worker", "-l", "info"]
     environment:
+      - AUTH_SECRET_KEY=cFiC8muulPh9gqct9evfzLxSj+zKRdnlILe1h5MQgVk=
       - DJANGO_SETTINGS_MODULE=monitor.settings
       - DATABASE_HOST=db
       - DATABASE_NAME=monitor
@@ -50,6 +52,7 @@ services:
     build: .
     command: ["python", "-m", "celery", "-A", "monitor", "beat", "-l", "info", "--pidfile="]
     environment:
+      - AUTH_SECRET_KEY=cFiC8muulPh9gqct9evfzLxSj+zKRdnlILe1h5MQgVk=
       - DJANGO_SETTINGS_MODULE=monitor.settings
       - REDIS_URL=redis://redis:6379/0
     depends_on:
