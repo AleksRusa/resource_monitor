@@ -1,10 +1,9 @@
 import json
 import logging
-from django.http import HttpRequest, HttpResponse, JsonResponse, StreamingHttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
-from datetime import timedelta
 
 from .models import Incident, User
 from .security import (
@@ -29,7 +28,6 @@ def login_view(request: HttpRequest) -> HttpResponse:
         data = json.loads(request.body or b"{}")
     except Exception:
         return JsonResponse({"error": "invalid_payload"}, status=400)
-        data = {}
     email = (data.get("email") or data.get("username") or "").strip().lower()
     password = (data.get("password") or "").strip()
     try:
@@ -76,45 +74,11 @@ def incidents_api(request: HttpRequest) -> HttpResponse:
         }
         for i in qs
     ]
-    return JsonResponse({"incidents": data})
+    return JsonResponse({"incidents": data, "timestamp": timezone.now().isoformat()})
 
 
 def incidents_page(request: HttpRequest) -> HttpResponse:
     return render(request, "login.html")
-
-
-def incidents_events(request: HttpRequest) -> HttpResponse:
-    if not _is_authenticated(request):
-        return HttpResponse(status=401)
-
-    def event_stream():
-        last_ts = timezone.now() - timedelta(seconds=10)
-        while True:
-            now = timezone.now()
-            new_incidents = (
-                Incident.objects.filter(start_time__gte=last_ts)
-                .select_related("machine")
-                .order_by("start_time")
-            )
-            for i in new_incidents:
-                payload = json.dumps(
-                    {
-                        "machine": i.machine.name,
-                        "type": i.type,
-                        "start_time": i.start_time.isoformat(),
-                        "details": i.details,
-                    }
-                )
-                yield f"event: incident\n" f"data: {payload}\n\n"
-            last_ts = now
-            yield ": keep-alive\n\n"
-            import time
-
-            time.sleep(10)
-
-    resp = StreamingHttpResponse(event_stream(), content_type="text/event-stream")
-    resp["Cache-Control"] = "no-cache"
-    return resp
 
 
 @csrf_exempt
@@ -136,7 +100,6 @@ def register_view(request: HttpRequest) -> HttpResponse:
 
 
 def me_view(request: HttpRequest) -> HttpResponse:
-
     token = request.COOKIES.get("access_token")
     if not token:
         return JsonResponse({"error": "unauthorized"}, status=401)

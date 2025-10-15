@@ -8,5 +8,4 @@ urlpatterns = [
     path("auth/me", views.me_view),
     path("", views.incidents_page),
     path("api/incidents", views.incidents_api),
-    path("events/incidents", views.incidents_events),
 ]
